@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 2 Math Practice - Ontario Curriculum</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header {
+            text-align: center; padding: 20px; background: white;
+            border-radius: 20px; margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 { color: #4a4a4a; font-size: 2em; margin-bottom: 5px; }
+        .subtitle { color: #888; font-size: 0.9em; }
+        .semester-badge {
+            display: inline-block; padding: 5px 15px; border-radius: 20px;
+            font-size: 0.9em; margin-top: 10px; font-weight: bold;
+        }
+        .semester-1 { background: #fff3cd; color: #856404; }
+        .semester-2 { background: #d4edda; color: #155724; }
+        .semester-selector {
+            display: flex; gap: 15px; justify-content: center; margin-bottom: 20px;
+        }
+        .semester-btn {
+            padding: 20px 30px; font-size: 1.2em; border: 4px solid transparent;
+            border-radius: 15px; cursor: pointer; font-family: inherit;
+            background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .semester-btn:hover { transform: translateY(-3px); }
+        .semester-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .menu {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px; margin-bottom: 20px;
+        }
+        .menu-btn {
+            padding: 25px 20px; font-size: 1.2em; border: none;
+            border-radius: 15px; cursor: pointer; font-family: inherit;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .menu-btn:hover { transform: translateY(-3px); }
+        .btn-practice { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .btn-homework { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .btn-review { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .btn-stats { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; }
+        .panel {
+            background: white; border-radius: 20px; padding: 25px;
+            margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+        .panel.active { display: block; }
+        .topic-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px; margin: 20px 0;
+        }
+        .topic-btn {
+            padding: 15px; border: 3px solid #ddd; border-radius: 12px;
+            background: white; cursor: pointer; font-family: inherit; font-size: 1em;
+        }
+        .topic-btn:hover { border-color: #667eea; background: #f8f8ff; }
+        .topic-btn.selected { border-color: #667eea; background: #667eea; color: white; }
+        .topic-icon { font-size: 2em; margin-bottom: 5px; }
+        .question-area {
+            background: #f8f9fa; border-radius: 15px; padding: 30px;
+            text-align: center; margin: 20px 0;
+        }
+        .question-text { font-size: 2.5em; color: #333; margin-bottom: 20px; }
+        .visual-aid { font-size: 1.5em; margin: 15px 0; line-height: 2; }
+        .answer-input {
+            font-size: 2em; padding: 15px 30px; border: 3px solid #ddd;
+            border-radius: 15px; text-align: center; width: 150px;
+            font-family: inherit;
+        }
+        .answer-input:focus { outline: none; border-color: #667eea; }
+        .btn-group {
+            display: flex; gap: 10px; justify-content: center;
+            flex-wrap: wrap; margin-top: 20px;
+        }
+        .action-btn {
+            padding: 15px 30px; font-size: 1.1em; border: none;
+            border-radius: 12px; cursor: pointer; font-family: inherit;
+        }
+        .btn-next { background: #28a745; color: white; }
+        .btn-back { background: #6c757d; color: white; }
+        .btn-hint { background: #ffc107; color: #333; }
+        .feedback {
+            padding: 20px; border-radius: 15px; margin: 20px 0; display: none;
+        }
+        .feedback.correct { background: #d4edda; border: 3px solid #28a745; display: block; }
+        .feedback.incorrect { background: #f8d7da; border: 3px solid #dc3545; display: block; }
+        .feedback-icon { font-size: 2em; margin-bottom: 10px; }
+        .explanation {
+            background: #fff3cd; border-left: 5px solid #ffc107;
+            padding: 15px; margin-top: 15px; border-radius: 0 10px 10px 0;
+            text-align: left;
+        }
+        .progress-bar {
+            background: #e9ecef; border-radius: 10px; height: 20px;
+            margin: 15px 0; overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%; border-radius: 10px; transition: width 0.5s ease;
+        }
+        .encouragement { font-size: 1.2em; margin: 15px 0; }
+        .homework-input {
+            width: 100%; min-height: 200px; padding: 20px;
+            border: 3px solid #ddd; border-radius: 15px;
+            font-size: 1.1em; font-family: 'Courier New', monospace; resize: vertical;
+        }
+        .homework-example {
+            background: #e9ecef; padding: 15px; border-radius: 10px;
+            margin: 15px 0; font-size: 0.9em;
+        }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px; margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px; border-radius: 15px; text-align: center;
+        }
+        .stat-number { font-size: 2em; font-weight: bold; color: #667eea; }
+        .stat-label { color: #666; font-size: 0.9em; }
+        .mistakes-list { max-height: 400px; overflow-y: auto; }
+        .mistake-item {
+            background: #fff; border: 2px solid #ffc107;
+            border-radius: 10px; padding: 15px; margin: 10px 0;
+        }
+        .mistake-question { font-weight: bold; color: #333; }
+        .mistake-answer { color: #dc3545; }
+        .mistake-correct { color: #28a745; }
+        .summary-list { margin: 20px 0; }
+        .summary-item {
+            display: flex; align-items: center; padding: 15px;
+            margin: 10px 0; border-radius: 10px; background: #f8f9fa;
+        }
+        .summary-item.correct { border-left: 5px solid #28a745; }
+        .summary-item.incorrect { border-left: 5px solid #dc3545; }
+        .summary-icon { font-size: 1.5em; margin-right: 15px; width: 40px; }
+        .summary-question { flex: 1; }
+        .retry-btn {
+            margin-left: auto; padding: 8px 15px; background: #ffc107;
+            border: none; border-radius: 8px; cursor: pointer; font-family: inherit;
+        }
+        @media (max-width: 600px) {
+            .question-text { font-size: 1.8em; }
+            .answer-input { font-size: 1.5em; width: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Grade 2 Math Practice</h1>
+            <p class="subtitle">Ontario Curriculum - Toronto</p>
+            <div class="semester-badge semester-1" id="semester-badge">First Semester</div>
+        </header>
+
+        <div class="semester-selector">
+            <button class="semester-btn active" id="btn-semester-1" onclick="selectSemester(1)">First Semester</button>
+            <button class="semester-btn" id="btn-semester-2" onclick="selectSemester(2)">Second Semester</button>
+        </div>
+
+        <div class="menu">
+            <button class="menu-btn btn-practice" onclick="showPanel('practice')">Start Practice</button>
+            <button class="menu-btn btn-homework" onclick="showPanel('homework')">Check Homework</button>
+            <button class="menu-btn btn-review" onclick="showPanel('review')">Review Mistakes</button>
+            <button class="menu-btn btn-stats" onclick="showPanel('stats')">My Progress</button>
+        </div>
+
+        <div class="panel active" id="practice-panel">
+            <h2>Choose a Topic</h2>
+            <div class="topic-grid" id="topic-grid"></div>
+            <div id="question-container" style="display:none;">
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+                <p id="progress-text">Question 0 of 10</p>
+                <div class="question-area">
+                    <div class="encouragement" id="encouragement"></div>
+                    <div class="question-text" id="question-text"></div>
+                    <div class="visual-aid" id="visual-aid"></div>
+                    <input type="text" class="answer-input" id="answer-input" placeholder="?" onkeypress="handleEnter(event)">
+                    <div class="btn-group">
+                        <button class="action-btn btn-hint" onclick="showHint()">Hint</button>
+                        <button class="action-btn btn-next" onclick="submitAndNext()" id="submit-btn">Next</button>
+                    </div>
+                </div>
+                <div class="feedback" id="feedback">
+                    <div class="feedback-icon" id="feedback-icon"></div>
+                    <div id="feedback-text"></div>
+                    <div class="explanation" id="explanation" style="display:none;">
+                        <h4>Let's Learn!</h4>
+                        <div id="explanation-text"></div>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="action-btn btn-back" onclick="backToTopics()">Back to Topics</button>
+                </div>
+            </div>
+            <div id="summary-container" style="display:none;"></div>
+        </div>
+
+        <div class="panel" id="homework-panel">
+            <h2>Homework Checker</h2>
+            <p>Enter your math problems and answers. I'll check them!</p>
+            <div class="homework-example">
+                <strong>Format:</strong> 5 + 3 = 8 | 12 - 4 = 8 | 3 x 4 = 12
+            </div>
+            <textarea class="homework-input" id="homework-input" placeholder="Type your homework here..."></textarea>
+            <div class="btn-group">
+                <button class="action-btn btn-next" onclick="checkHomework()">Check My Homework</button>
+            </div>
+            <div id="homework-results"></div>
+        </div>
+
+        <div class="panel" id="review-panel">
+            <h2>My Mistakes Review</h2>
+            <div class="mistakes-list" id="mistakes-list">
+                <p style="color: #666; text-align: center; padding: 40px;">No mistakes yet! Great job!</p>
+            </div>
+        </div>
+
+        <div class="panel" id="stats-panel">
+            <h2>My Progress</h2>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-number" id="stat-total">0</div><div class="stat-label">Questions</div></div>
+                <div class="stat-card"><div class="stat-number" id="stat-correct">0</div><div class="stat-label">Correct</div></div>
+                <div class="stat-card"><div class="stat-number" id="stat-accuracy">0%</div><div class="stat-label">Accuracy</div></div>
+                <div class="stat-card"><div class="stat-number" id="stat-streak">0</div><div class="stat-label">Streak</div></div>
+            </div>
+            <h3 style="margin-top: 20px;">Progress by Topic</h3>
+            <div id="topic-stats"></div>
+        </div>
+    </div>
+
+    <script>
+        const topics = {
+            1: [
+                { id: 'counting', icon: '🔢', name: 'Counting (1-100)' },
+                { id: 'placevalue', icon: '🎯', name: 'Place Value' },
+                { id: 'compare', icon: '⚖️', name: 'Compare Numbers' },
+                { id: 'addition', icon: '➕', name: 'Addition' },
+                { id: 'subtraction', icon: '➖', name: 'Subtraction' },
+                { id: 'shapes', icon: '🔷', name: '2D Shapes' },
+                { id: 'time', icon: '🕐', name: 'Time' },
+                { id: 'patterns', icon: '🔄', name: 'Patterns' }
+            ],
+            2: [
+                { id: 'addition2', icon: '➕', name: 'Addition (Advanced)' },
+                { id: 'subtraction2', icon: '➖', name: 'Subtraction (Advanced)' },
+                { id: 'multiplication', icon: '✖️', name: 'Multiplication Intro' },
+                { id: 'division', icon: '➗', name: 'Division Intro' },
+                { id: 'measurement', icon: '📏', name: 'Measurement' },
+                { id: 'money', icon: '💰', name: 'Money (Canadian)' },
+                { id: 'fractions', icon: '🍕', name: 'Fractions' },
+                { id: 'data', icon: '📊', name: 'Data & Graphs' },
+                { id: '3dshapes', icon: '📦', name: '3D Shapes' },
+                { id: 'wordproblems', icon: '📖', name: 'Word Problems' }
+            ]
+        };
+
+        let state = {
+            semester: 1, currentTopic: null, currentQuestion: 0, totalQuestions: 10,
+            sessionQuestions: [], currentProblem: null, hasAnswered: false,
+            mistakes: [], stats: { total: 0, correct: 0, streak: 0, maxStreak: 0, topics: {} }
+        };
+
+        const wordNumbers = {
+            'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9,
+            'ten': 10, 'eleven': 11, 'twelve': 12, 'twenty': 20
+        };
+
+        function loadData() {
+            const saved = localStorage.getItem('mathPracticeGrade2v4');
+            if (saved) {
+                const data = JSON.parse(saved);
+                state.mistakes = data.mistakes || [];
+                state.stats = data.stats || state.stats;
+                state.semester = data.semester || 1;
+            }
+            updateSemesterUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('mathPracticeGrade2v4', JSON.stringify({
+                mistakes: state.mistakes, stats: state.stats, semester: state.semester
+            }));
+        }
+
+        function selectSemester(sem) {
+            state.semester = sem;
+            updateSemesterUI();
+            populateTopics();
+            saveData();
+        }
+
+        function updateSemesterUI() {
+            document.getElementById('btn-semester-1').classList.toggle('active', state.semester === 1);
+            document.getElementById('btn-semester-2').classList.toggle('active', state.semester === 2);
+            const badge = document.getElementById('semester-badge');
+            badge.textContent = state.semester === 1 ? 'First Semester' : 'Second Semester';
+            badge.className = 'semester-badge ' + (state.semester === 1 ? 'semester-1' : 'semester-2');
+        }
+
+        function populateTopics() {
+            const grid = document.getElementById('topic-grid');
+            grid.innerHTML = '';
+            topics[state.semester].forEach(topic => {
+                const btn = document.createElement('button');
+                btn.className = 'topic-btn';
+                btn.onclick = (e) => selectTopic(topic.id, e);
+                btn.innerHTML = '<div class="topic-icon">' + topic.icon + '</div>' + topic.name;
+                grid.appendChild(btn);
+            });
+        }
+
+        function showPanel(panelName) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(panelName + '-panel').classList.add('active');
+            if (panelName === 'practice') populateTopics();
+            else if (panelName === 'review') updateMistakesList();
+            else if (panelName === 'stats') updateStats();
+        }
+
+        function selectTopic(topicId, e) {
+            state.currentTopic = topicId;
+            state.currentQuestion = 0;
+            state.sessionQuestions = [];
+            state.hasAnswered = false;
+            document.querySelectorAll('.topic-btn').forEach(btn => btn.classList.remove('selected'));
+            if (e && e.target) e.target.closest('.topic-btn').classList.add('selected');
+            document.getElementById('topic-grid').style.display = 'none';
+            document.getElementById('question-container').style.display = 'block';
+            document.getElementById('summary-container').style.display = 'none';
+            generateQuestion();
+        }
+
+        function backToTopics() {
+            document.getElementById('topic-grid').style.display = 'grid';
+            document.getElementById('question-container').style.display = 'none';
+            document.getElementById('summary-container').style.display = 'none';
+            populateTopics();
+        }
+
+        // Question Generators
+        const questionGenerators = {
+            counting: () => {
+                const type = Math.floor(Math.random() * 5);
+                let q, a, e, v;
+                if (type === 0) { 
+                    const n = Math.floor(Math.random() * 90) + 5; q = 'What comes after ' + n + '?'; a = n + 1; e = n + ' + 1 = ' + (n+1); 
+                } else if (type === 1) { 
+                    const n = Math.floor(Math.random() * 90) + 10; q = 'What comes before ' + n + '?'; a = n - 1; e = n + ' - 1 = ' + (n-1); 
+                } else if (type === 2) { 
+                    const s = Math.floor(Math.random() * 5) * 10 + 2; q = 'Count by 2s: ' + s + ', ' + (s+2) + ', ' + (s+4) + ', ?'; a = s + 6; e = 'Add 2 each time: ' + (s+6); 
+                } else if (type === 3) { 
+                    const s = Math.floor(Math.random() * 10) * 5; q = 'Count by 5s: ' + s + ', ' + (s+5) + ', ' + (s+10) + ', ?'; a = s + 15; e = 'Add 5 each time: ' + (s+15); 
+                } else { 
+                    const c = Math.floor(Math.random() * 20) + 5; v = '*'.repeat(c); q = 'How many stars? ' + v; a = c; e = 'Count: ' + c; 
+                }
+                return { question: q, answer: a, visual: v || '', explanation: e };
+            },
+            placevalue: () => {
+                const type = Math.floor(Math.random() * 3);
+                let q, a, e;
+                if (type === 0) { const t = Math.floor(Math.random() * 9) + 1; const o = Math.floor(Math.random() * 10); q = t + ' tens and ' + o + ' ones = ?'; a = t * 10 + o; e = t + ' x 10 + ' + o + ' = ' + a; }
+                else if (type === 1) { const n = Math.floor(Math.random() * 9) * 10 + Math.floor(Math.random() * 10); q = 'How many tens in ' + n + '?'; a = Math.floor(n / 10); e = n + ' has ' + a + ' tens'; }
+                else { const n = Math.floor(Math.random() * 9) * 10 + Math.floor(Math.random() * 10); q = 'How many ones in ' + n + '?'; a = n % 10; e = n + ' has ' + a + ' ones'; }
+                return { question: q, answer: a, explanation: e };
+            },
+            compare: () => {
+                const n1 = Math.floor(Math.random() * 50) + 10;
+                const n2 = Math.floor(Math.random() * 50) + 10;
+                const type = Math.floor(Math.random() * 3);
+                let q, a, e;
+                if (type === 0) { q = 'Which is greater: ' + n1 + ' or ' + n2 + '?'; a = Math.max(n1, n2); }
+                else if (type === 1) { q = 'Which is less: ' + n1 + ' or ' + n2 + '?'; a = Math.min(n1, n2); }
+                else { const s = n1 > n2 ? '>' : n1 < n2 ? '<' : '='; q = n1 + ' ? ' + n2; a = s; }
+                e = 'Answer: ' + a;
+                return { question: q, answer: a, explanation: e };
+            },
+            addition: () => {
+                const type = Math.floor(Math.random() * 6);
+                let q, a, e;
+                if (type === 0) {
+                    // Basic addition
+                    const x = Math.floor(Math.random() * 20) + 5;
+                    const y = Math.floor(Math.random() * 15) + 3;
+                    q = x + ' + ' + y + ' = ?'; a = x + y; e = x + ' + ' + y + ' = ' + a;
+                } else if (type === 1) {
+                    // Missing addend
+                    const x = Math.floor(Math.random() * 15) + 3;
+                    const y = Math.floor(Math.random() * 10) + 2;
+                    q = x + ' + __ = ' + (x + y); a = y; e = 'Missing number is ' + y;
+                } else if (type === 2) {
+                    // Add three numbers
+                    const x = Math.floor(Math.random() * 8) + 2;
+                    const y = Math.floor(Math.random() * 8) + 2;
+                    const z = Math.floor(Math.random() * 8) + 2;
+                    q = x + ' + ' + y + ' + ' + z + ' = ?'; a = x + y + z; e = x + ' + ' + y + ' + ' + z + ' = ' + a;
+                } else if (type === 3) {
+                    // Add whole tens
+                    const x = Math.floor(Math.random() * 9 + 1) * 10;
+                    const y = Math.floor(Math.random() * 9 + 1) * 10;
+                    q = x + ' + ' + y + ' = ?'; a = x + y; e = x + ' + ' + y + ' = ' + a;
+                } else if (type === 4) {
+                    // Complete the next ten
+                    const n = Math.floor(Math.random() * 8 + 1) * 10 + Math.floor(Math.random() * 9 + 1);
+                    const next = Math.ceil(n / 10) * 10;
+                    q = '__ + ' + n + ' = ' + next; a = next - n; e = next + ' - ' + n + ' = ' + a;
+                } else {
+                    // Add 4 single digit numbers
+                    const nums = [Math.floor(Math.random() * 9) + 1, Math.floor(Math.random() * 9) + 1, Math.floor(Math.random() * 9) + 1, Math.floor(Math.random() * 9) + 1];
+                    q = nums.join(' + ') + ' = ?'; a = nums.reduce((s, n) => s + n, 0); e = q.replace('?', a);
+                }
+                return { question: q, answer: a, explanation: e };
+            },
+            subtraction: () => {
+                const type = Math.floor(Math.random() * 4);
+                let q, a, e;
+                if (type === 0) {
+                    // Basic subtraction
+                    const x = Math.floor(Math.random() * 30) + 15;
+                    const y = Math.floor(Math.random() * Math.min(x - 1, 12)) + 3;
+                    q = x + ' - ' + y + ' = ?'; a = x - y; e = x + ' - ' + y + ' = ' + a;
+                } else if (type === 1) {
+                    // Missing subtrahend
+                    const x = Math.floor(Math.random() * 20) + 15;
+                    const y = Math.floor(Math.random() * 10) + 3;
+                    q = x + ' - __ = ' + (x - y); a = y; e = 'Missing number is ' + y;
+                } else if (type === 2) {
+                    // Subtract whole tens
+                    const x = Math.floor(Math.random() * 8 + 3) * 10;
+                    const y = Math.floor(Math.random() * Math.min(x / 10 - 1, 5) + 1) * 10;
+                    q = x + ' - ' + y + ' = ?'; a = x - y; e = x + ' - ' + y + ' = ' + a;
+                } else {
+                    // Find how many more needed
+                    const have = Math.floor(Math.random() * 15) + 5;
+                    const need = Math.floor(Math.random() * 10) + have + 3;
+                    q = 'You have ' + have + '. Need ' + need + '. How many more?'; a = need - have; e = need + ' - ' + have + ' = ' + a;
+                }
+                return { question: q, answer: a, explanation: e };
+            },
+            shapes: () => {
+                const shapes = [{name:'triangle',sides:3},{name:'square',sides:4},{name:'rectangle',sides:4},{name:'circle',sides:0}];
+                const s = shapes[Math.floor(Math.random() * shapes.length)];
+                return Math.random() < 0.5
+                    ? { question: 'How many sides does a ' + s.name + ' have?', answer: s.sides, explanation: 'A ' + s.name + ' has ' + s.sides + ' sides' }
+                    : { question: 'What shape has ' + s.sides + ' sides?', answer: s.name, explanation: s.name + ' has ' + s.sides + ' sides' };
+            },
+            time: () => {
+                const h = Math.floor(Math.random() * 12) + 1;
+                return Math.random() < 0.5
+                    ? { question: 'What time is it? (hour hand on ' + h + ')', answer: h + ':00', explanation: h + ' oclock' }
+                    : { question: 'What time is half past ' + h + '?', answer: h + ':30', explanation: 'Half past ' + h + ' = ' + h + ':30' };
+            },
+            patterns: () => {
+                const shapes = ['R', 'B', 'G', 'Y'];
+                let p = '';
+                for (let i = 0; i < 6; i++) p += shapes[i % 4] + ' ';
+                return { question: 'What comes next? ' + p + '?', answer: 'R', explanation: 'Pattern repeats: R B G Y' };
+            },
+            addition2: () => {
+                const type = Math.floor(Math.random() * 5);
+                let q, a, e;
+                if (type === 0) {
+                    // Two 2-digit numbers
+                    const x = Math.floor(Math.random() * 40) + 30;
+                    const y = Math.floor(Math.random() * 30) + 15;
+                    q = x + ' + ' + y + ' = ?'; a = x + y; e = x + ' + ' + y + ' = ' + a;
+                } else if (type === 1) {
+                    // Add whole hundreds
+                    const x = Math.floor(Math.random() * 5 + 1) * 100;
+                    const y = Math.floor(Math.random() * 5 + 1) * 100;
+                    q = x + ' + ' + y + ' = ?'; a = x + y; e = x + ' + ' + y + ' = ' + a;
+                } else if (type === 2) {
+                    // Add 2-digit to whole ten
+                    const x = Math.floor(Math.random() * 50) + 20;
+                    const y = Math.floor(Math.random() * 5 + 1) * 10;
+                    q = x + ' + ' + y + ' = ?'; a = x + y; e = x + ' + ' + y + ' = ' + a;
+                } else if (type === 3) {
+                    // 3-digit + 1-digit
+                    const x = Math.floor(Math.random() * 500) + 200;
+                    const y = Math.floor(Math.random() * 8) + 2;
+                    q = x + ' + ' + y + ' = ?'; a = x + y; e = x + ' + ' + y + ' = ' + a;
+                } else {
+                    // Add three 2-digit numbers
+                    const x = Math.floor(Math.random() * 30) + 20;
+                    const y = Math.floor(Math.random() * 30) + 20;
+                    const z = Math.floor(Math.random() * 30) + 10;
+                    q = x + ' + ' + y + ' + ' + z + ' = ?'; a = x + y + z; e = x + ' + ' + y + ' + ' + z + ' = ' + a;
+                }
+                return { question: q, answer: a, explanation: e };
+            },
+            subtraction2: () => {
+                const type = Math.floor(Math.random() * 4);
+                let q, a, e;
+                if (type === 0) {
+                    // Two 2-digit numbers
+                    const x = Math.floor(Math.random() * 50) + 50;
+                    const y = Math.floor(Math.random() * 30) + 20;
+                    q = x + ' - ' + y + ' = ?'; a = x - y; e = x + ' - ' + y + ' = ' + a;
+                } else if (type === 1) {
+                    // Subtract whole tens from 2-digit
+                    const x = Math.floor(Math.random() * 50) + 50;
+                    const y = Math.floor(Math.random() * 4 + 1) * 10;
+                    q = x + ' - ' + y + ' = ?'; a = x - y; e = x + ' - ' + y + ' = ' + a;
+                } else if (type === 2) {
+                    // 3-digit minus 1-digit
+                    const x = Math.floor(Math.random() * 500) + 200;
+                    const y = Math.floor(Math.random() * 8) + 2;
+                    q = x + ' - ' + y + ' = ?'; a = x - y; e = x + ' - ' + y + ' = ' + a;
+                } else {
+                    // Subtract from 100
+                    const y = Math.floor(Math.random() * 80) + 10;
+                    q = '100 - ' + y + ' = ?'; a = 100 - y; e = '100 - ' + y + ' = ' + a;
+                }
+                return { question: q, answer: a, explanation: e };
+            },
+            multiplication: () => {
+                const type = Math.floor(Math.random() * 6);
+                let q, a, e;
+                if (type === 0) {
+                    // Basic multiplication
+                    const x = Math.floor(Math.random() * 5) + 2;
+                    const y = Math.floor(Math.random() * 5) + 2;
+                    q = x + ' x ' + y + ' = ?'; a = x * y; e = x + ' x ' + y + ' = ' + a;
+                } else if (type === 1) {
+                    // 2 times table
+                    const y = Math.floor(Math.random() * 10) + 1;
+                    q = '2 x ' + y + ' = ?'; a = 2 * y; e = '2 x ' + y + ' = ' + a;
+                } else if (type === 2) {
+                    // 5 times table
+                    const y = Math.floor(Math.random() * 10) + 1;
+                    q = '5 x ' + y + ' = ?'; a = 5 * y; e = '5 x ' + y + ' = ' + a;
+                } else if (type === 3) {
+                    // 10 times table
+                    const y = Math.floor(Math.random() * 10) + 1;
+                    q = '10 x ' + y + ' = ?'; a = 10 * y; e = '10 x ' + y + ' = ' + a;
+                } else if (type === 4) {
+                    // Missing factor
+                    const table = [2, 5, 10][Math.floor(Math.random() * 3)];
+                    const y = Math.floor(Math.random() * 10) + 1;
+                    q = '__ x ' + table + ' = ' + (table * y); a = y; e = y + ' x ' + table + ' = ' + (table * y);
+                } else {
+                    // Arrays
+                    const rows = Math.floor(Math.random() * 5) + 2;
+                    const cols = Math.floor(Math.random() * 5) + 2;
+                    q = rows + ' rows, ' + cols + ' columns. How many total?'; a = rows * cols; e = rows + ' x ' + cols + ' = ' + a;
+                }
+                return { question: q, answer: a, explanation: e };
+            },
+            division: () => {
+                const type = Math.floor(Math.random() * 3);
+                let q, a, e;
+                if (type === 0) { const dv = Math.floor(Math.random() * 5) + 2; const ans = Math.floor(Math.random() * 5) + 2; const dd = dv * ans; q = dd + ' / ' + dv + ' = ?'; a = ans; e = dd + ' / ' + dv + ' = ' + ans; }
+                else if (type === 1) { const g = Math.floor(Math.random() * 4) + 2; const ea = Math.floor(Math.random() * 6) + 2; const t = g * ea; q = 'Share ' + t + ' apples among ' + g + ' friends. Each gets?'; a = ea; e = t + ' / ' + g + ' = ' + ea; }
+                else { const gs = Math.floor(Math.random() * 5) + 2; const ng = Math.floor(Math.random() * 4) + 2; const t = gs * ng; q = t + ' pencils, ' + gs + ' per box. How many boxes?'; a = ng; e = t + ' / ' + gs + ' = ' + ng; }
+                return { question: q, answer: a, explanation: e };
+            },
+            measurement: () => {
+                const type = Math.floor(Math.random() * 4);
+                let q, a, e;
+                if (type === 0) { 
+                    const x = Math.floor(Math.random() * 30) + 10; const y = Math.floor(Math.random() * 20) + 5; 
+                    q = x + ' cm + ' + y + ' cm = ? cm'; a = x + y; e = x + ' + ' + y + ' = ' + (x+y) + ' cm'; 
+                } else if (type === 1) { 
+                    const s = Math.floor(Math.random() * 8) + 3; 
+                    q = 'Square with ' + s + ' cm sides. Perimeter?'; a = s * 4; e = s + ' x 4 = ' + (s*4) + ' cm'; 
+                } else if (type === 2) {
+                    const longer = Math.floor(Math.random() * 30) + 20;
+                    const shorter = Math.floor(Math.random() * 15) + 5;
+                    q = 'Pencil A is ' + longer + ' cm. Pencil B is ' + shorter + ' cm. How much longer is A?'; 
+                    a = longer - shorter; e = longer + ' - ' + shorter + ' = ' + a + ' cm';
+                } else {
+                    const l = Math.floor(Math.random() * 5) + 2;
+                    const w = Math.floor(Math.random() * 4) + 1;
+                    q = 'Rectangle: ' + l + ' cm long, ' + w + ' cm wide. Perimeter?';
+                    a = (l + w) * 2; e = '(' + l + ' + ' + w + ') x 2 = ' + a + ' cm';
+                }
+                return { question: q, answer: a, explanation: e };
+            },
+            money: () => {
+                const type = Math.floor(Math.random() * 4);
+                let q, a, e;
+                if (type === 0) {
+                    // Toonies and loonies
+                    const t = Math.floor(Math.random() * 4);
+                    const l = Math.floor(Math.random() * 4);
+                    q = t + ' toonies + ' + l + ' loonies = ? dollars'; a = t * 2 + l; e = (t * 2) + ' + ' + l + ' = $' + a;
+                } else if (type === 1) {
+                    // Nickels and dimes
+                    const n = Math.floor(Math.random() * 6);
+                    const d = Math.floor(Math.random() * 5);
+                    q = n + ' nickels + ' + d + ' dimes = ? cents'; a = n * 5 + d * 10; e = (n * 5) + ' + ' + (d * 10) + ' = ' + a + ' cents';
+                } else if (type === 2) {
+                    // Quarters
+                    const qn = Math.floor(Math.random() * 4) + 1;
+                    q = qn + ' quarters = ? cents'; a = qn * 25; e = qn + ' x 25 = ' + a + ' cents';
+                } else {
+                    // Make amount with coins
+                    const amount = (Math.floor(Math.random() * 5) + 1) * 10;
+                    q = 'Make ' + amount + ' cents using dimes. How many?'; a = amount / 10; e = amount + ' / 10 = ' + a + ' dimes';
+                }
+                return { question: q, answer: a, explanation: e };
+            },
+            fractions: () => {
+                const type = Math.floor(Math.random() * 4);
+                let q, a, e;
+                if (type === 0) { 
+                    const t = (Math.floor(Math.random() * 4) + 2) * 2; q = 'Half of ' + t + '?'; a = t / 2; e = t + ' / 2 = ' + (t/2); 
+                } else if (type === 1) { 
+                    const t = (Math.floor(Math.random() * 4) + 1) * 4; q = '1/4 of ' + t + '?'; a = t / 4; e = t + ' / 4 = ' + (t/4); 
+                } else if (type === 2) {
+                    const t = (Math.floor(Math.random() * 3) + 1) * 3; q = '1/3 of ' + t + '?'; a = t / 3; e = t + ' / 3 = ' + (t/3);
+                } else {
+                    const whole = Math.floor(Math.random() * 4) + 2;
+                    const shaded = Math.floor(Math.random() * (whole - 1)) + 1;
+                    q = shaded + '/' + whole + ' of a shape is shaded. How many parts total?'; a = whole; e = 'Total parts: ' + whole;
+                }
+                return { question: q, answer: a, explanation: e };
+            },
+            data: () => {
+                const v = [Math.floor(Math.random() * 8) + 2, Math.floor(Math.random() * 8) + 2, Math.floor(Math.random() * 8) + 2];
+                return { question: 'Chart: Apples=' + v[0] + ', Oranges=' + v[1] + ', Bananas=' + v[2] + '. How many Oranges?', answer: v[1], explanation: 'Count oranges: ' + v[1] };
+            },
+            '3dshapes': () => {
+                const shapes = [{name:'cube',faces:6},{name:'sphere',faces:0},{name:'cylinder',faces:3}];
+                const s = shapes[Math.floor(Math.random() * shapes.length)];
+                return Math.random() < 0.5
+                    ? { question: 'How many faces on a ' + s.name + '?', answer: s.faces, explanation: 'A ' + s.name + ' has ' + s.faces + ' faces' }
+                    : { question: 'I have ' + s.faces + ' faces. What shape am I?', answer: s.name, explanation: s.name + ' has ' + s.faces + ' faces' };
+            },
+            wordproblems: () => {
+                const type = Math.floor(Math.random() * 10);
+                let q, a, e;
+                if (type === 0) {
+                    const x = Math.floor(Math.random() * 20) + 10; const y = Math.floor(Math.random() * 15) + 5;
+                    q = 'Emma has ' + x + ' stickers. Gets ' + y + ' more. Total?'; a = x + y; e = x + ' + ' + y + ' = ' + a;
+                } else if (type === 1) {
+                    const x = Math.floor(Math.random() * 30) + 20; const y = Math.floor(Math.random() * 15) + 5;
+                    q = 'Liam has ' + x + ' marbles. Loses ' + y + '. Left?'; a = x - y; e = x + ' - ' + y + ' = ' + a;
+                } else if (type === 2) {
+                    const g = Math.floor(Math.random() * 5) + 2; const i = Math.floor(Math.random() * 5) + 2;
+                    q = g + ' boxes, ' + i + ' apples each. Total?'; a = g * i; e = g + ' x ' + i + ' = ' + a;
+                } else if (type === 3) {
+                    const g = Math.floor(Math.random() * 4) + 2; const p = Math.floor(Math.random() * 5) + 2; const t = g * p;
+                    q = t + ' cookies shared by ' + g + ' friends. Each gets?'; a = p; e = t + ' / ' + g + ' = ' + p;
+                } else if (type === 4) {
+                    const a1 = Math.floor(Math.random() * 10) + 5; const a2 = Math.floor(Math.random() * 10) + 5; const a3 = Math.floor(Math.random() * 10) + 5;
+                    q = 'Three boxes have ' + a1 + ', ' + a2 + ', ' + a3 + ' toys. Total?'; a = a1 + a2 + a3; e = a1 + ' + ' + a2 + ' + ' + a3 + ' = ' + a;
+                } else if (type === 5) {
+                    const red = Math.floor(Math.random() * 15) + 5; const blue = Math.floor(Math.random() * 15) + 5;
+                    q = 'Red team: ' + red + ' points. Blue team: ' + blue + ' points. Combined?'; a = red + blue; e = red + ' + ' + blue + ' = ' + a;
+                } else if (type === 6) {
+                    const start = Math.floor(Math.random() * 30) + 20; const off = Math.floor(Math.random() * 10) + 3;
+                    q = 'Bus starts with ' + start + ' people. ' + off + ' get off. How many left?'; a = start - off; e = start + ' - ' + off + ' = ' + a;
+                } else if (type === 7) {
+                    const have = Math.floor(Math.random() * 15) + 5; const need = have + Math.floor(Math.random() * 10) + 5;
+                    q = 'You have $' + have + '. Toy costs $' + need + '. How much more needed?'; a = need - have; e = need + ' - ' + have + ' = ' + a;
+                } else if (type === 8) {
+                    const rows = Math.floor(Math.random() * 5) + 2; const per = Math.floor(Math.random() * 5) + 2;
+                    q = rows + ' rows of desks, ' + per + ' desks per row. How many desks?'; a = rows * per; e = rows + ' x ' + per + ' = ' + a;
+                } else {
+                    const days = Math.floor(Math.random() * 5) + 2; const pages = Math.floor(Math.random() * 5) + 2;
+                    q = 'Reads ' + pages + ' pages each day for ' + days + ' days. Total pages?'; a = days * pages; e = days + ' x ' + pages + ' = ' + a;
+                }
+                return { question: q, answer: a, explanation: e };
+            }
+        };
+
+        function generateQuestion() {
+            const gen = questionGenerators[state.currentTopic];
+            state.currentProblem = gen();
+            state.hasAnswered = false;
+            document.getElementById('question-text').textContent = state.currentProblem.question;
+            document.getElementById('visual-aid').textContent = state.currentProblem.visual || '';
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').disabled = false;
+            document.getElementById('answer-input').focus();
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('explanation').style.display = 'none';
+            document.getElementById('submit-btn').textContent = 'Next';
+            const progress = (state.currentQuestion / state.totalQuestions) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = 'Question ' + (state.currentQuestion + 1) + ' of ' + state.totalQuestions;
+            const enc = ["You've got this!", "Take your time!", "Think carefully!", "Good luck!"];
+            document.getElementById('encouragement').textContent = enc[Math.floor(Math.random() * enc.length)];
+        }
+
+        function handleEnter(event) { if (event.key === 'Enter') submitAndNext(); }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answer-input').value.trim().toLowerCase();
+            const correctAnswer = state.currentProblem.answer.toString().toLowerCase();
+            function toNumber(str) { if (wordNumbers[str] !== undefined) return wordNumbers[str]; const n = parseInt(str); return isNaN(n) ? null : n; }
+            let isCorrect = userAnswer === correctAnswer;
+            if (!isCorrect) { const u = toNumber(userAnswer); const c = toNumber(correctAnswer); if (u !== null && c !== null && u === c) isCorrect = true; }
+            return { isCorrect, userAnswer, correctAnswer: state.currentProblem.answer };
+        }
+
+        function submitAndNext() {
+            const input = document.getElementById('answer-input');
+            if (!input.value.trim()) { alert('Please enter an answer!'); return; }
+            if (!state.hasAnswered) {
+                const result = checkAnswer();
+                state.hasAnswered = true;
+                state.sessionQuestions.push({
+                    question: state.currentProblem.question,
+                    userAnswer: result.userAnswer,
+                    correctAnswer: state.currentProblem.answer,
+                    isCorrect: result.isCorrect,
+                    explanation: state.currentProblem.explanation,
+                    retryCount: 0
+                });
+                const feedback = document.getElementById('feedback');
+                feedback.className = 'feedback ' + (result.isCorrect ? 'correct' : 'incorrect');
+                feedback.style.display = 'block';
+                document.getElementById('feedback-icon').textContent = result.isCorrect ? 'Correct!' : 'Not quite';
+                document.getElementById('feedback-text').innerHTML = result.isCorrect
+                    ? '<strong>Your answer: ' + result.userAnswer + '</strong>'
+                    : '<strong>Your answer: ' + result.userAnswer + '</strong>';
+                if (!result.isCorrect) {
+                    document.getElementById('explanation').style.display = 'block';
+                    document.getElementById('explanation-text').textContent = state.currentProblem.explanation;
+                }
+                state.stats.total++;
+                if (result.isCorrect) { state.stats.correct++; state.stats.streak++; state.stats.maxStreak = Math.max(state.stats.maxStreak, state.stats.streak); }
+                else { state.stats.streak = 0; state.mistakes.push({ topic: state.currentTopic, question: state.currentProblem.question, userAnswer: result.userAnswer, correctAnswer: state.currentProblem.answer, explanation: state.currentProblem.explanation, timestamp: new Date().toISOString() }); }
+                const tk = state.semester + '-' + state.currentTopic;
+                if (!state.stats.topics[tk]) state.stats.topics[tk] = { total: 0, correct: 0 };
+                state.stats.topics[tk].total++;
+                if (result.isCorrect) state.stats.topics[tk].correct++;
+                saveData();
+                input.disabled = true;
+                return;
+            }
+            state.currentQuestion++;
+            if (state.currentQuestion >= state.totalQuestions) showSummary();
+            else generateQuestion();
+        }
+
+        function showHint() { alert('Hint: ' + state.currentProblem.explanation); }
+
+        function showSummary() {
+            document.getElementById('question-container').style.display = 'none';
+            const container = document.getElementById('summary-container');
+            container.style.display = 'block';
+            let correctCount = state.sessionQuestions.filter(q => q.isCorrect).length;
+            let html = '<div class="question-area"><h2>Practice Complete!</h2><p style="font-size:1.5em;">You got ' + correctCount + ' out of ' + state.totalQuestions + ' correct!</p></div><h3>Your Answers:</h3><div class="summary-list">';
+            state.sessionQuestions.forEach((q, i) => {
+                const maxR = !q.isCorrect && q.retryCount >= 3;
+                html += '<div class="summary-item ' + (q.isCorrect ? 'correct' : 'incorrect') + '"><div class="summary-icon">' + (q.isCorrect ? 'OK' : 'X') + '</div><div class="summary-question"><strong>Q' + (i+1) + ':</strong> ' + q.question + '<br>Your answer: ' + q.userAnswer;
+                if (maxR) html += ' | Correct: ' + q.correctAnswer;
+                if (!q.isCorrect && !maxR) html += ' | Attempts: ' + q.retryCount + '/3';
+                html += '</div>';
+                if (!q.isCorrect && !maxR) html += '<button class="retry-btn" onclick="retryQuestion(' + i + ')">Retry</button>';
+                if (maxR) html += '<div style="margin-top:10px;flex-basis:100%;">Explanation: ' + q.explanation + '</div>';
+                html += '</div>';
+            });
+            html += '</div><div class="btn-group"><button class="action-btn btn-practice" onclick="backToTopics()">Choose Another Topic</button></div>';
+            container.innerHTML = html;
+        }
+
+        function retryQuestion(index) {
+            const q = state.sessionQuestions[index];
+            const newAnswer = prompt('Retry (' + (q.retryCount + 1) + '/3)\n\n' + q.question + '\n\nEnter your answer:');
+            if (newAnswer !== null && newAnswer.trim() !== '') {
+                const correctStr = q.correctAnswer.toString().toLowerCase();
+                const newStr = newAnswer.trim().toLowerCase();
+                let isNowCorrect = newStr === correctStr;
+                if (!isNowCorrect) { const n = parseInt(newStr) || wordNumbers[newStr]; const c = parseInt(correctStr) || wordNumbers[correctStr]; if (n === c) isNowCorrect = true; }
+                q.retryCount++;
+                q.userAnswer = newAnswer.trim();
+                if (isNowCorrect) {
+                    q.isCorrect = true;
+                    state.stats.correct++;
+                    const tk = state.semester + '-' + state.currentTopic;
+                    state.stats.topics[tk].correct++;
+                    saveData();
+                    alert('Correct! Good job!');
+                    showSummary();
+                } else if (q.retryCount >= 3) {
+                    alert('You used all 3 attempts.\n\nExplanation: ' + q.explanation + '\n\nCorrect answer: ' + q.correctAnswer);
+                    saveData();
+                    showSummary();
+                } else {
+                    alert('Not quite. You have ' + (3 - q.retryCount) + ' attempt(s) left.');
+                    saveData();
+                    showSummary();
+                }
+            }
+        }
+
+        function checkHomework() {
+            const input = document.getElementById('homework-input').value;
+            const lines = input.split('\n').filter(l => l.trim());
+            let results = [];
+            for (const line of lines) {
+                let match, userAnswer, correctAnswer, isCorrect, explanation;
+                match = line.match(/(\d+)\s*\+\s*(\d+)\s*=\s*(\d+)/);
+                if (match) { const a = parseInt(match[1]), b = parseInt(match[2]); userAnswer = parseInt(match[3]); correctAnswer = a + b; isCorrect = userAnswer === correctAnswer; explanation = a + ' + ' + b + ' = ' + correctAnswer; }
+                if (!match) { match = line.match(/(\d+)\s*-\s*(\d+)\s*=\s*(\d+)/); if (match) { const a = parseInt(match[1]), b = parseInt(match[2]); userAnswer = parseInt(match[3]); correctAnswer = a - b; isCorrect = userAnswer === correctAnswer; explanation = a + ' - ' + b + ' = ' + correctAnswer; } }
+                if (!match) { match = line.match(/(\d+)\s*[x*]\s*(\d+)\s*=\s*(\d+)/i); if (match) { const a = parseInt(match[1]), b = parseInt(match[2]); userAnswer = parseInt(match[3]); correctAnswer = a * b; isCorrect = userAnswer === correctAnswer; explanation = a + ' x ' + b + ' = ' + correctAnswer; } }
+                if (!match) { match = line.match(/(\d+)\s*\/\s*(\d+)\s*=\s*(\d+)/); if (match) { const a = parseInt(match[1]), b = parseInt(match[2]); userAnswer = parseInt(match[3]); correctAnswer = a / b; isCorrect = userAnswer === correctAnswer; explanation = a + ' / ' + b + ' = ' + correctAnswer; } }
+                results.push({ problem: line, userAnswer, correctAnswer, isCorrect, explanation });
+            }
+            let html = '<h3>Results</h3>';
+            let correct = results.filter(r => r.isCorrect).length;
+            const total = results.filter(r => r.correctAnswer !== null).length;
+            results.forEach((r, i) => {
+                if (r.correctAnswer !== null) {
+                    html += '<div class="mistake-item" style="border-color:' + (r.isCorrect ? '#28a745' : '#dc3545') + '"><div class="mistake-question">' + (i+1) + '. ' + r.problem + '</div>';
+                    html += r.isCorrect ? '<div style="color:#28a745;">Correct!</div>' : '<div>Your: ' + r.userAnswer + ' | Correct: ' + r.correctAnswer + '</div><div class="explanation">' + r.explanation + '</div>';
+                    html += '</div>';
+                }
+            });
+            html = '<div style="margin:20px 0;padding:15px;background:' + (correct === total ? '#d4edda' : '#fff3cd') + ';border-radius:10px;text-align:center;"><strong>Score: ' + correct + '/' + total + '</strong></div>' + html;
+            document.getElementById('homework-results').innerHTML = html;
+        }
+
+        function updateMistakesList() {
+            const list = document.getElementById('mistakes-list');
+            if (state.mistakes.length === 0) { list.innerHTML = '<p style="color:#666;text-align:center;padding:40px;">No mistakes yet!</p>'; }
+            else {
+                let html = '';
+                state.mistakes.slice(-20).reverse().forEach((m, i) => {
+                    html += '<div class="mistake-item"><div class="mistake-question">' + (i+1) + '. ' + m.question + '</div><div>Your: ' + m.userAnswer + ' | Correct: ' + m.correctAnswer + '</div><div class="explanation">' + m.explanation + '</div></div>';
+                });
+                list.innerHTML = html;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total').textContent = state.stats.total;
+            document.getElementById('stat-correct').textContent = state.stats.correct;
+            document.getElementById('stat-accuracy').textContent = state.stats.total > 0 ? Math.round((state.stats.correct / state.stats.total) * 100) + '%' : '0%';
+            document.getElementById('stat-streak').textContent = state.stats.streak;
+            const tn = {};
+            topics[1].forEach(t => tn[t.id] = t.name);
+            topics[2].forEach(t => tn[t.id] = t.name);
+            let th = '';
+            for (const [k, d] of Object.entries(state.stats.topics)) {
+                const [, t] = k.split('-');
+                const acc = Math.round((d.correct / d.total) * 100);
+                th += '<div style="display:flex;justify-content:space-between;padding:10px;margin:5px 0;background:#f8f9fa;border-radius:8px;"><span>' + (tn[t] || t) + '</span><span>' + d.correct + '/' + d.total + ' (' + acc + '%)</span></div>';
+            }
+            document.getElementById('topic-stats').innerHTML = th || '<p style="color:#666;">No data yet.</p>';
+        }
+
+        loadData();
+        populateTopics();
+        showPanel('practice');
+    </script>
+</body>
+</html>
